@@ -118,3 +118,48 @@ PORT  STATE  SERVICE  VERSION  REASON
 ## Responsible use
 
 Keep this exercise on loopback. Do not replace the target with a public or third-party system unless you have explicit authorization.
+## Local HTTP Response Enumeration
+
+### Scope
+
+- Target: `127.0.0.1`
+- Port: `8000/tcp`
+- Authorization: Local server started on my own machine.
+
+### Commands
+
+While the server was running:
+
+```bash
+nmap -sT -sV -p 8000 --reason 127.0.0.1
+curl -i http://127.0.0.1:8000/
+curl -I http://127.0.0.1:8000/
+curl -i -X OPTIONS http://127.0.0.1:8000/
+```
+
+After stopping the server with `Ctrl+C`, I repeated the Nmap scan and tried the GET request with `curl` again.
+
+### Observed Results
+
+| Check | Observation |
+|---|---|
+| Nmap while the server was running | Port `8000/tcp` was `open`; service was identified as HTTP; reason was `syn-ack`; version fingerprint was `SimpleHTTPServer 0.6 (Python 3.13.12)`. |
+| GET with `curl -i` | `HTTP/1.0 200 OK`; response headers and the page body were displayed. |
+| HEAD with `curl -I` | `HTTP/1.0 200 OK`; response headers appeared without the page body. |
+| OPTIONS with `curl -i -X OPTIONS` | `HTTP/1.0 501 Unsupported method ('OPTIONS')`; the server reported that it does not support this operation. |
+| Nmap after stopping the server | The port was reported as closed. The complete output was not saved. |
+| `curl` after stopping the server | The connection failed before an HTTP response was received. The exact error text was not saved. |
+
+### Interpretation
+
+- While the server was listening, Nmap identified an open TCP port and an HTTP service.
+- GET returned the page; HEAD returned response metadata without the page body.
+- OPTIONS reached the HTTP server, but that server did not support the method and returned `501`.
+- After the server stopped, the TCP connection failed before an HTTP status could be received.
+- A service/version fingerprint is an observation; it does not by itself prove that a vulnerability exists.
+
+### What I Learned
+
+- Nmap reports port and service observations; `curl` lets me inspect HTTP behavior.
+- An open port does not mean every HTTP method is supported.
+- A TCP connection failure occurs before an HTTP response can be returned.
