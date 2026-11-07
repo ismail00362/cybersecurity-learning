@@ -1,165 +1,95 @@
-# Local TCP Port State Experiment
+# Local TCP Port State and HTTP Response Experiment
+
+**Date:** 2026-11-06  
+**Level:** Beginner  
+**Status:** Completed
 
 ## Objective
 
-Observe how Nmap reports a TCP port while a local service is listening, then compare the result after the service is stopped.
+Compare Nmap's view of a local TCP port while an HTTP server is listening and after it stops, then inspect the HTTP responses returned by that server.
 
-## Scope and safety
+## Authorized scope
 
-- Target: `127.0.0.1` (the same computer)
+- Target: `127.0.0.1` (loopback on my own machine)
 - Port: `8000/tcp`
-- This exercise is limited to the local machine.
+- Service: temporary Python HTTP server started for this exercise
 
-## Setup
+## Setup and commands
 
-In the first terminal, start a temporary HTTP server bound to loopback:
+I started the server in one terminal:
 
 ```bash
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Leave it running during the first scan.
-
-## Scan
-
-In a second terminal, scan only port 8000 and ask Nmap to explain its state:
-
-```bash
-nmap -sT -p 8000 --reason 127.0.0.1
-```
-
-Stop the HTTP server with `Ctrl+C`, then run the same scan again.
-
-## Expected interpretation
-
-| Test condition | Expected state | Why |
-| --- | --- | --- |
-| HTTP server is running | `open` | A TCP connection to the listening service can be established. |
-| HTTP server is stopped | `closed` | The host responds that no service is accepting connections on that port. |
-
-The exact service label and reason text can vary by Nmap version and local system. Record the output you actually observe if you want to include exact evidence.
-
-## What this demonstrates
-
-A port state describes what the scan could infer at the time of the test. Starting or stopping the service changes whether a connection can be established, while the target remains the same. The `--reason` option helps connect Nmap's conclusion to the response it received.
-
-## Notes to complete
-
-- Result while the server was running: [record the observed state and reason]
-- Result after stopping the server: [record the observed state and reason]
-- My explanation: [describe what changed and why]
-
-## Reflection
-
-1. What changed in the Nmap result after the server stopped?
-2. What does `--reason` add to the scan output?
-3. Why is scanning `127.0.0.1` a useful safe starting point for this experiment?
-
-## Service and version detection
-
-A basic port scan reports the inferred state of a port. Adding `-sV` asks Nmap to send service-detection probes to an open port and try to identify the service and, when possible, its software version.
-
-Run this while the local server is listening:
-
-```bash
-nmap -sT -sV -p 8000 127.0.0.1
-```
-
-Compare it with the basic scan:
-
-```bash
-nmap -sT -p 8000 127.0.0.1
-```
-
-| Scan | Main purpose |
-| --- | --- |
-| `-sT` | Check whether a TCP connection can be established to the selected port. |
-| `-sT -sV` | Check the port and probe the service to identify its name and possible version. |
-
-Nmap's service and version identification is based on the responses it receives. The result may be incomplete or uncertain, so treat it as a fingerprint to verify rather than guaranteed truth. The actual service and version labels depend on the server response and Nmap's detection database.
-
-### Evidence to record
-
-- Service/version shown by the basic scan: [record what Nmap displayed]
-- Service/version shown with `-sV`: [record what Nmap displayed]
-- What extra information did `-sV` provide? [explain in your own words]
-
-## Reading Nmap Output
-
-Use the headings and values together. The line below is a field guide, not scan output:
-
-```text
-PORT  STATE  SERVICE  VERSION  REASON
-```
-
-| Field | How to interpret it |
-| --- | --- |
-| `PORT` | The port number and transport protocol, such as `8000/tcp`. |
-| `STATE` | Nmap's inference for that port: `open`, `closed`, `filtered`, or sometimes `open or filtered`. |
-| `SERVICE` | A service name associated with the port or identified by probing. Without `-sV`, it may only be the conventional name from Nmap's port database. |
-| `VERSION` | The product and version Nmap could identify from service responses; it may be unknown or uncertain. |
-| `REASON` | The response or observation that supports the state, shown when using `--reason`. Exact reason labels vary by scan type and response. |
-
-### Interpret the whole result
-
-- `Host is up` means Nmap considers the host reachable; it does not mean every port is open.
-- `closed` means the host responded, but no service accepted a connection on that port at scan time.
-- `filtered` means Nmap could not determine the port state clearly. A `no-response` reason means no reply arrived; it does not by itself prove that the host is down or identify why the reply is missing.
-- A summary such as `Not shown: 997 closed tcp ports` means Nmap scanned those ports and omitted repetitive results from the detailed list. It refers only to the ports included in that scan, not necessarily every port on the host.
-- Treat service and version identification as evidence to verify, not proof that a particular vulnerability exists.
-
-### Reflection
-
-1. What is the difference between a port state and a service name?
-2. Does `Host is up` mean that a selected port is open?
-3. What does `no-response` tell you, and what does it not prove?
-4. What does `Not shown` mean in a port summary?
-
-## Responsible use
-
-Keep this exercise on loopback. Do not replace the target with a public or third-party system unless you have explicit authorization.
-## Local HTTP Response Enumeration
-
-### Scope
-
-- Target: `127.0.0.1`
-- Port: `8000/tcp`
-- Authorization: Local server started on my own machine.
-
-### Commands
-
-While the server was running:
+While it was running, I scanned only port 8000:
 
 ```bash
 nmap -sT -sV -p 8000 --reason 127.0.0.1
+```
+
+I inspected the HTTP responses with:
+
+```bash
 curl -i http://127.0.0.1:8000/
 curl -I http://127.0.0.1:8000/
 curl -i -X OPTIONS http://127.0.0.1:8000/
 ```
 
-After stopping the server with `Ctrl+C`, I repeated the Nmap scan and tried the GET request with `curl` again.
+Then I stopped the server with `Ctrl+C`, repeated the Nmap scan, and tried a `curl` GET again.
 
-### Observed Results
+## Observed results
 
 | Check | Observation |
-|---|---|
-| Nmap while the server was running | Port `8000/tcp` was `open`; service was identified as HTTP; reason was `syn-ack`; version fingerprint was `SimpleHTTPServer 0.6 (Python 3.13.12)`. |
-| GET with `curl -i` | `HTTP/1.0 200 OK`; response headers and the page body were displayed. |
-| HEAD with `curl -I` | `HTTP/1.0 200 OK`; response headers appeared without the page body. |
-| OPTIONS with `curl -i -X OPTIONS` | `HTTP/1.0 501 Unsupported method ('OPTIONS')`; the server reported that it does not support this operation. |
-| Nmap after stopping the server | The port was reported as closed. The complete output was not saved. |
-| `curl` after stopping the server | The connection failed before an HTTP response was received. The exact error text was not saved. |
+| --- | --- |
+| Nmap while the server was running | `8000/tcp` was `open`; service was identified as HTTP; reason shown was `syn-ack`; version fingerprint shown was `SimpleHTTPServer 0.6 (Python 3.13.12)`. |
+| `curl -i` GET while running | Received `HTTP/1.0 200 OK`, response headers, and the page body. |
+| `curl -I` HEAD while running | Received `HTTP/1.0 200 OK` and headers without the response body. |
+| `curl -i -X OPTIONS` while running | Received `HTTP/1.0 501 Unsupported method ('OPTIONS')`; this server did not support that method. |
+| Nmap after stopping the server | Port 8000 was reported as `closed`. The full output and exact reason field were not saved. |
+| `curl` after stopping the server | The connection failed before an HTTP status was received. The exact error text was not saved. |
 
-### Interpretation
+## Interpretation
 
-- While the server was listening, Nmap identified an open TCP port and an HTTP service.
-- GET returned the page; HEAD returned response metadata without the page body.
-- OPTIONS reached the HTTP server, but that server did not support the method and returned `501`.
-- After the server stopped, the TCP connection failed before an HTTP status could be received.
-- A service/version fingerprint is an observation; it does not by itself prove that a vulnerability exists.
+- `open` means the TCP scan received a response consistent with a service accepting connections on that port at scan time. `syn-ack` was the recorded reason for the open result.
+- The service/version text is Nmap's fingerprint based on the response it observed. It is useful evidence, but it is not proof of a vulnerability or a guarantee that every displayed version detail is exact.
+- After I stopped the local server, Nmap reported the port as `closed`. This is consistent with the host responding that no process was accepting a TCP connection on that port. I did not preserve the exact reason field, so I do not claim a specific packet reason here.
+- `curl` works at the HTTP layer only after it can establish a connection. Since the connection failed after shutdown, there was no HTTP status code to interpret.
+- An open TCP port does not imply that every HTTP method is supported: this server answered the `OPTIONS` request with `501`.
 
-### What I Learned
+## Reading the key fields
 
-- Nmap reports port and service observations; `curl` lets me inspect HTTP behavior.
-- An open port does not mean every HTTP method is supported.
-- A TCP connection failure occurs before an HTTP response can be returned.
+| Field | Meaning in this exercise |
+| --- | --- |
+| `8000/tcp` | Port number and transport protocol selected for scanning. |
+| `open` / `closed` | Nmap's inferred TCP port state at the time of the scan. |
+| `http` | Service identification associated with the port. |
+| `SimpleHTTPServer 0.6 (Python 3.13.12)` | Version fingerprint reported by Nmap's service detection. |
+| `syn-ack` | Response Nmap reported as the reason for the open state. |
+| HTTP status such as `200` or `501` | Result returned by the HTTP server after a connection and HTTP request succeeded. |
+
+## What I learned
+
+- Nmap's port state and `curl`'s HTTP status answer different questions: whether a TCP service appears available versus how an HTTP request was handled.
+- `-sV` asks Nmap to probe a detected service for identification details; the result is a fingerprint to verify, not a vulnerability finding.
+- `curl -i` includes response headers and body; `curl -I` sends a HEAD request and displays headers without the body.
+- A failed connection after stopping the server is not an HTTP `404`: no HTTP response was received at all.
+- I should save complete terminal output next time if I want to report the exact closed-port reason.
+
+## Review questions
+
+1. What evidence in the scan supported the `open` state?
+2. Why is a failed TCP connection different from an HTTP `404` response?
+3. What extra information did `-sV` provide compared with a state-only scan?
+4. Does a service/version fingerprint prove that the service is vulnerable? Why not?
+
+## References
+
+- [Nmap Reference Guide: Port Scanning Basics](https://nmap.org/book/man-port-scanning-basics.html)
+- [Nmap Reference Guide: Service and Version Detection](https://nmap.org/book/man-version-detection.html)
+- [Python `http.server` documentation](https://docs.python.org/3/library/http.server.html)
+- [curl manual](https://curl.se/docs/manpage.html)
+
+## Responsible use
+
+This exercise was limited to a server bound to loopback on my own machine. Do not scan systems without explicit authorization.
