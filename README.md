@@ -26,6 +26,7 @@ Topics will be added as I study and practice them:
 | [`notes/nmap-scan-concepts.md`](notes/nmap-scan-concepts.md) | General notes on TCP and UDP scanning, scan states, and interpreting results |
 | [`labs/tryhackme-further-nmap.md`](labs/tryhackme-further-nmap.md) | Learning record for the completed Further Nmap room |
 | [`labs/local-tcp-port-state.md`](labs/local-tcp-port-state.md) | Localhost exercise comparing open and closed TCP port states |
+| [`labs/local-http-path-enumeration.md`](labs/local-http-path-enumeration.md) | Local HTTP exercise comparing a directory listing, an existing file, and a missing path |
 | `notes/` | Concept notes organized by topic as the portfolio grows |
 | `labs/` | Sanitized reports from authorized training labs |
 
