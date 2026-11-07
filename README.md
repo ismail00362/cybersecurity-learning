@@ -19,13 +19,23 @@ Topics will be added as I study and practice them:
 4. Linux and Windows security fundamentals
 5. Reporting, remediation, and professional methodology
 
+## Recent progress
+
+- **2026-11-07 — Local HTTP path checks:** compared a directory listing, an existing file, and a missing path; documented the observed `200` and `404` responses in [Local HTTP Path Enumeration](labs/local-http-path-enumeration.md).
+- **2026-11-06 — Local TCP and HTTP behavior:** compared port `8000/tcp` while a local server was running and after it stopped; documented Nmap's open/closed observations and the HTTP method responses in [Local TCP Port State and HTTP Response Experiment](labs/local-tcp-port-state.md).
+- **Completed — Further Nmap concepts:** recorded a sanitized concept summary in [Further Nmap](labs/tryhackme-further-nmap.md), without room flags or target-specific answers.
+
+## Next learning focus
+
+Continue with HTTP response analysis in the local lab: inspect common response headers and compare how the local server handles a small, explicitly listed set of paths. Record the request, status, relevant headers, and limits of each conclusion before moving to a deliberately vulnerable web application in an authorized training platform.
+
 ## Repository map
 
 | Path | Purpose |
 | --- | --- |
 | [`notes/nmap-scan-concepts.md`](notes/nmap-scan-concepts.md) | General notes on TCP and UDP scanning, scan states, and interpreting results |
-| [`labs/tryhackme-further-nmap.md`](labs/tryhackme-further-nmap.md) | Learning record for the completed Further Nmap room |
-| [`labs/local-tcp-port-state.md`](labs/local-tcp-port-state.md) | Localhost exercise comparing open and closed TCP port states |
+| [`labs/tryhackme-further-nmap.md`](labs/tryhackme-further-nmap.md) | Sanitized concept summary for the completed Further Nmap room |
+| [`labs/local-tcp-port-state.md`](labs/local-tcp-port-state.md) | Localhost exercise comparing TCP port state and HTTP behavior |
 | [`labs/local-http-path-enumeration.md`](labs/local-http-path-enumeration.md) | Local HTTP exercise comparing a directory listing, an existing file, and a missing path |
 | `notes/` | Concept notes organized by topic as the portfolio grows |
 | `labs/` | Sanitized reports from authorized training labs |
@@ -36,13 +46,13 @@ Each study entry should capture:
 
 - Learning objective and short concept explanation
 - Authorized platform or lab context
-- Commands used, with the purpose of each important option
+- Date, commands used, and the purpose of important options
 - Observations and what the evidence does or does not show
 - Lessons learned, limitations, references, and review questions
 
 ## Current focus
 
-I am building on basic networking knowledge and experience with Kali Linux, TryHackMe, and CTF exercises. My current focus is learning Nmap enumeration and accurately interpreting scan behavior.
+I am building on basic networking knowledge and experience with Kali Linux, TryHackMe, and CTF exercises. My current focus is learning Nmap enumeration and HTTP response analysis, while clearly separating observed evidence from assumptions.
 
 ## Responsible use
 
