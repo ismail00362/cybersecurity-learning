@@ -1,12 +1,12 @@
 # Local HTTP Path Enumeration
 
-**Date:** 2026-11-07  
+**Practice dates:** 2026-11-07 and 2026-11-08  
 **Level:** Beginner  
 **Status:** Completed
 
 ## Objective
 
-Compare the HTTP responses for the root directory, an existing file, and a path that does not exist in a local lab.
+Compare the HTTP responses for the root directory, an existing file, and a path that does not exist in a local lab. Inspect the response headers and distinguish response time from the file modification time.
 
 ## Authorized scope
 
@@ -18,6 +18,7 @@ Compare the HTTP responses for the root directory, an existing file, and a path 
 
 ```bash
 curl -i http://127.0.0.1:8000/
+curl -I http://127.0.0.1:8000/
 curl -I http://127.0.0.1:8000/lab-note.txt
 curl -i http://127.0.0.1:8000/lab-note.txt
 curl -i http://127.0.0.1:8000/missing-page
@@ -27,30 +28,44 @@ curl -i http://127.0.0.1:8000/missing-page
 
 | Request | Observation |
 | --- | --- |
-| `/` | Returned `HTTP/1.0 200 OK` and a directory listing containing `lab-note.txt`. |
-| `/lab-note.txt` with `curl -I` | Returned `HTTP/1.0 200 OK` and response headers without the file body. |
-| `/lab-note.txt` with `curl -i` | Returned `HTTP/1.0 200 OK`, headers, and a text-file body. The personal body text is omitted from this public note. |
+| `/` on 2026-11-07 | Returned `HTTP/1.0 200 OK` and a directory listing containing `lab-note.txt`. |
+| `/` with `curl -I` on 2026-11-08 | Returned `HTTP/1.0 200 OK`, `Content-Type: text/html; charset=utf-8`, and `Content-Length: 236`. The response body was not displayed. |
+| `/lab-note.txt` with `curl -I` on 2026-11-07 | Returned `HTTP/1.0 200 OK`, `Content-Type: text/plain`, and `Content-Length: 45`. `Last-Modified` was `Sat, 07 Nov 2026 19:08:06 GMT`. |
+| `/lab-note.txt` with `curl -I` on 2026-11-08 | Returned `HTTP/1.0 200 OK`, `Content-Type: text/plain`, and `Content-Length: 45`. `Last-Modified` remained `Sat, 07 Nov 2026 19:08:06 GMT`. The response `Date` was `Sun, 08 Nov 2026 10:24:23 GMT`. |
+| `/lab-note.txt` with `curl -i` on 2026-11-08 | Returned `HTTP/1.0 200 OK` with the same content type, length, and modification time, followed by the text body. The personal body text is omitted from this public note. The response `Date` was `Sun, 08 Nov 2026 10:24:31 GMT`. |
 | `/missing-page` | Returned `HTTP/1.0 404 File not found` and an error response stating that the file was not found. |
+
+The server identified itself as `SimpleHTTP/0.6 Python/3.13.12` in the captured responses.
 
 ## Interpretation
 
-The local server was reachable and returned an HTTP response for each request. The root path showed a directory listing, the existing file was served successfully, and the nonexistent path received a `404` response. In this lab, `404` means the server answered but did not find a resource at that path; it is different from a network connection failure.
+The local server returned an HTTP response for each request. The root path showed a directory listing, the existing file was served successfully, and the nonexistent path received a `404`. In this lab, `404` means the server answered but did not find a resource at that path; it is different from a network connection failure.
 
-The `-I` option made a HEAD request, so curl displayed response headers without the file body. The `-i` option displayed the HTTP response headers together with the body.
+`curl -I` sends a HEAD request. The server returns response headers without the response body. `curl -i` sends a GET request and displays the headers together with the response body.
+
+The timestamps describe different events:
+
+- `Date` is when the server generated the response. It changed between requests.
+- `Last-Modified` is the file modification time reported for `lab-note.txt`. It stayed the same across the two checks, so the file's reported modification time did not change between them.
+
+`Content-Length: 45` reports the size of the file response body in bytes even when HEAD is used and the body is not sent. `Content-Type: text/plain` identifies the file response as plain text. For the root directory, the server returned HTML with UTF-8 encoding.
 
 ## What I learned
 
 - The URL path selects the resource requested from the server.
 - `200 OK` means this server returned a successful response for the tested path.
 - A `404` is still an HTTP response; it does not mean that the server was unreachable.
-- `curl -I` shows headers only, while `curl -i` includes headers and the response body.
+- `curl -I` sends HEAD and displays headers; `curl -i` displays headers and the GET response body.
+- `Date` describes the response time, while `Last-Modified` describes the file's reported modification time.
+- A `Server` header is information the server reports about itself; it is not independent proof of its exact software or version.
 
 ## Review questions
 
 1. What does `200 OK` tell you about the tested request?
 2. Why does `404` show that the server was reachable?
 3. What is the difference between `curl -I` and `curl -i`?
-4. What kinds of information can HTTP response headers reveal in a general assessment?
+4. How do `Date` and `Last-Modified` differ?
+5. What kinds of information can HTTP response headers reveal in a general assessment?
 
 ## References
 
