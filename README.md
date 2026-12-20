@@ -21,13 +21,14 @@ Topics will be added as I study and practice them:
 
 ## Recent progress
 
+- **2026-12-20 — Local HTTP request and response analysis:** inspected a complete local HTTP exchange with `curl -v`, reviewed request/response headers, and compared the local server's responses to HTTP methods in [Local HTTP Request and Response Analysis](labs/local-http-request-response-analysis.md). Cookie and token security attributes were studied conceptually only; they have not yet been tested in the lab.
 - **2026-11-07 — Local HTTP path checks:** compared a directory listing, an existing file, and a missing path; documented the observed `200` and `404` responses in [Local HTTP Path Enumeration](labs/local-http-path-enumeration.md).
 - **2026-11-06 — Local TCP and HTTP behavior:** compared port `8000/tcp` while a local server was running and after it stopped; documented Nmap's open/closed observations and the HTTP method responses in [Local TCP Port State and HTTP Response Experiment](labs/local-tcp-port-state.md).
 - **Completed — Further Nmap concepts:** recorded a sanitized concept summary in [Further Nmap](labs/tryhackme-further-nmap.md), without room flags or target-specific answers.
 
 ## Next learning focus
 
-Continue with HTTP response analysis in the local lab: inspect common response headers and compare how the local server handles a small, explicitly listed set of paths. Record the request, status, relevant headers, and limits of each conclusion before moving to a deliberately vulnerable web application in an authorized training platform.
+Continue with HTTP response analysis in the local lab: inspect common response headers and compare how the local server handles a small, explicitly listed set of paths. Then build a local application that issues test session cookies, inspect cookie behavior, and configure Burp Suite for local-only interception before moving to a deliberately vulnerable web application in an authorized training platform.
 
 ## Repository map
 
@@ -37,6 +38,7 @@ Continue with HTTP response analysis in the local lab: inspect common response h
 | [`labs/tryhackme-further-nmap.md`](labs/tryhackme-further-nmap.md) | Sanitized concept summary for the completed Further Nmap room |
 | [`labs/local-tcp-port-state.md`](labs/local-tcp-port-state.md) | Localhost exercise comparing TCP port state and HTTP behavior |
 | [`labs/local-http-path-enumeration.md`](labs/local-http-path-enumeration.md) | Local HTTP exercise comparing a directory listing, an existing file, and a missing path |
+| [`labs/local-http-request-response-analysis.md`](labs/local-http-request-response-analysis.md) | Local HTTP request/response structure, methods, headers, and cookie/token theory |
 | `notes/` | Concept notes organized by topic as the portfolio grows |
 | `labs/` | Sanitized reports from authorized training labs |
 
