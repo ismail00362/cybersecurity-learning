@@ -21,7 +21,9 @@ Topics will be added as I study and practice them:
 
 ## Recent progress
 
-- **2026-12-20 — Local session cookie and logout analysis:** used Burp Suite Repeater against a local application to inspect cookie issuance, authenticated access, logout behavior, and replay of the old session identifier. The old identifier was still accepted after logout, demonstrating improper session invalidation in this lab. See [Local Session Cookie and Logout Analysis](labs/local-session-cookie-and-logout-analysis.md).
+- **2026-12-26 — Session architecture concepts:** documented the distinction between signed client-side sessions and server-side sessions, including why deleting a cookie in the browser does not revoke a copied Flask session cookie. See [Client-Side vs Server-Side Sessions](notes/client-side-vs-server-side-sessions.md).
+- **2026-12-26 — Burp Suite workflow:** documented the Proxy, HTTP history, and Repeater workflow used to inspect requests and manually replay a cookie in the local lab. See [Burp Proxy and Repeater Basics](labs/burp-proxy-and-repeater-basics.md).
+- **2026-12-20 — Local session cookie and logout analysis:** used Burp Suite Repeater against a local Flask application to inspect cookie issuance, authenticated access, logout behavior, and replay of the old cookie. The replay succeeded; the interpretation is clarified in [Local Session Cookie and Logout Analysis](labs/local-session-cookie-and-logout-analysis.md).
 - **2026-12-20 — Local HTTP request and response analysis:** inspected a complete local HTTP exchange with `curl -v`, reviewed request/response headers, and compared the local server's responses to HTTP methods in [Local HTTP Request and Response Analysis](labs/local-http-request-response-analysis.md).
 - **2026-11-07 — Local HTTP path checks:** compared a directory listing, an existing file, and a missing path; documented the observed `200` and `404` responses in [Local HTTP Path Enumeration](labs/local-http-path-enumeration.md).
 - **2026-11-06 — Local TCP and HTTP behavior:** compared port `8000/tcp` while a local server was running and after it stopped; documented Nmap's open/closed observations and the HTTP method responses in [Local TCP Port State and HTTP Response Experiment](labs/local-tcp-port-state.md).
@@ -29,7 +31,7 @@ Topics will be added as I study and practice them:
 
 ## Next learning focus
 
-Continue studying web session security: understand how server-side session invalidation should work, then verify the fix in the local application by confirming that an old session identifier is rejected after logout. Keep all tests local and document only observed results.
+Build and test a small server-side session implementation in the local lab. Verify that logout removes the server-side session record and that replaying the old session ID is rejected. Keep the test local and document only observed results.
 
 ## Repository map
 
@@ -40,7 +42,9 @@ Continue studying web session security: understand how server-side session inval
 | [`labs/local-tcp-port-state.md`](labs/local-tcp-port-state.md) | Localhost exercise comparing TCP port state and HTTP behavior |
 | [`labs/local-http-path-enumeration.md`](labs/local-http-path-enumeration.md) | Local HTTP exercise comparing a directory listing, an existing file, and a missing path |
 | [`labs/local-http-request-response-analysis.md`](labs/local-http-request-response-analysis.md) | Local HTTP request/response structure, methods, headers, and cookie/token theory |
-| [`labs/local-session-cookie-and-logout-analysis.md`](labs/local-session-cookie-and-logout-analysis.md) | Local session-cookie issuance, authenticated requests, logout, and old-session replay |
+| [`labs/burp-proxy-and-repeater-basics.md`](labs/burp-proxy-and-repeater-basics.md) | Burp Suite Proxy, HTTP history, and Repeater workflow in the local lab |
+| [`labs/local-session-cookie-and-logout-analysis.md`](labs/local-session-cookie-and-logout-analysis.md) | Local Flask session-cookie issuance, authenticated requests, logout, and old-cookie replay |
+| [`notes/client-side-vs-server-side-sessions.md`](notes/client-side-vs-server-side-sessions.md) | Session storage models, logout semantics, and invalidation concepts |
 | `notes/` | Concept notes organized by topic as the portfolio grows |
 | `labs/` | Sanitized reports from authorized training labs |
 
@@ -56,7 +60,7 @@ Each study entry should capture:
 
 ## Current focus
 
-I am building on basic networking knowledge and experience with Kali Linux, TryHackMe, and CTF exercises. My current focus is learning Nmap enumeration and web application security, while clearly separating observed evidence from assumptions.
+I am building on basic networking knowledge and experience with Kali Linux, TryHackMe, and CTF exercises. My current focus is web application security, especially HTTP, cookies, authentication, and session management.
 
 ## Responsible use
 
